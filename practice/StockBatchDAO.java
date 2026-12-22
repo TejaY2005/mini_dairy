@@ -26,6 +26,45 @@ public class StockBatchDAO {
         }
     }
 
+    public void updateBatchQuantity(int batchId, int newQuantity) {
+        String sql = "UPDATE stock_batches SET quantity = ? WHERE batch_id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, newQuantity);
+            stmt.setInt(2, batchId);
+
+            int rows = stmt.executeUpdate();
+            if (rows > 0) {
+                System.out.println("Updated Batch ID " + batchId + " quantity to " + newQuantity);
+            } else {
+                System.out.println("No batch found with ID " + batchId);
+            }
+        } catch (SQLException e) {
+            System.out.println("Error updating batch quantity: " + e.getMessage());
+        }
+    }
+
+    public void deleteBatch(int batchId) {
+        String sql = "DELETE FROM stock_batches WHERE batch_id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, batchId);
+
+            int rows = stmt.executeUpdate();
+            if (rows > 0) {
+                System.out.println("Deleted Batch ID " + batchId);
+            } else {
+                System.out.println("No batch found with ID " + batchId);
+            }
+        } catch (SQLException e) {
+            System.out.println("Error deleting batch: " + e.getMessage());
+        }
+    }
+
     public void listStockBatches() {
         String sql = "SELECT sb.batch_id, p.name, sb.quantity, sb.expiry_date " +
                      "FROM stock_batches sb " +
@@ -54,8 +93,8 @@ public class StockBatchDAO {
 
     public static void main(String[] args) {
         StockBatchDAO batchDAO = new StockBatchDAO();
-        // Add 25 packs of product_id 3 (Fresh Paneer) expiring in 7 days
-        batchDAO.addStockBatch(3, 30, LocalDate.now().plusDays(7));
+        batchDAO.updateBatchQuantity(1, 45);
+        batchDAO.deleteBatch(2);
         batchDAO.listStockBatches();
     }
 }

@@ -12,7 +12,7 @@ public class ProductDAO {
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, name);
-            stmt.setString(2, category); // Must be: Milk, Curd, Ghee, Butter, or Paneer
+            stmt.setString(2, category);
             stmt.setString(3, unit);
             stmt.setDouble(4, price);
             stmt.setInt(5, minStock);
@@ -23,6 +23,26 @@ public class ProductDAO {
             }
         } catch (SQLException e) {
             System.out.println("Error adding product: " + e.getMessage());
+        }
+    }
+
+    public void updateProductPrice(int productId, double newPrice) {
+        String sql = "UPDATE products SET price_per_unit = ? WHERE product_id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setDouble(1, newPrice);
+            stmt.setInt(2, productId);
+
+            int rows = stmt.executeUpdate();
+            if (rows > 0) {
+                System.out.println("Updated price for Product ID " + productId + " to " + newPrice);
+            } else {
+                System.out.println("No product found with ID " + productId);
+            }
+        } catch (SQLException e) {
+            System.out.println("Error updating product price: " + e.getMessage());
         }
     }
 
@@ -53,8 +73,9 @@ public class ProductDAO {
 
     public static void main(String[] args) {
         ProductDAO dao = new ProductDAO();
-        dao.addProduct("Fresh Paneer", "Paneer", "Pack", 95.00, 10);
+        dao.updateProductPrice(1, 68.00);
         dao.listAllProducts();
     }
 }
+
 
