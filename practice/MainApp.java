@@ -1,0 +1,110 @@
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.Scanner;
+public class MainApp {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        ProductDAO productDAO = new ProductDAO();
+        StockBatchDAO batchDAO = new StockBatchDAO();
+        while (true) {
+            System.out.println("\n=== MINI DAIRY INVENTORY ===");
+            System.out.println("1. View All Products");
+            System.out.println("2. Add New Product");
+            System.out.println("3. Update Product Price");
+            System.out.println("4. View All Stock Batches");
+            System.out.println("5. Add New Stock Batch");
+            System.out.println("6. Update Stock Batch Quantity");
+            System.out.println("7. Delete Stock Batch");
+            System.out.println("0. Exit");
+            System.out.print("Choose an option: ");
+            int choice;
+            try {
+                choice = Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Enter a number from 0 to 7.");
+                continue;
+            }
+            switch (choice) {
+                case 1:
+                    productDAO.listAllProducts();
+                    break;
+                case 2:
+                    try {
+                        System.out.print("Product Name: ");
+                        String name = sc.nextLine().trim();
+                        System.out.print("Category (Milk/Curd/Ghee/Butter/Paneer): ");
+                        String category = sc.nextLine().trim();
+                        System.out.print("Unit (Litre/Pack/Kg): ");
+                        String unit = sc.nextLine().trim();
+                        System.out.print("Price per unit: ");
+                        double price = Double.parseDouble(sc.nextLine().trim());
+                        System.out.print("Minimum stock threshold: ");
+                        int minStock = Integer.parseInt(sc.nextLine().trim());
+                        productDAO.addProduct(name, category, unit, price, minStock);
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid number entered.");
+                    }
+                    break;
+                case 3:
+                    try {
+                        productDAO.listAllProducts();
+                        System.out.print("Enter Product ID to update: ");
+                        int productId = Integer.parseInt(sc.nextLine().trim());
+                        System.out.print("Enter new price: ");
+                        double newPrice = Double.parseDouble(sc.nextLine().trim());
+                        productDAO.updateProductPrice(productId, newPrice);
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid number entered.");
+                    }
+                    break;
+                case 4:
+                    batchDAO.listStockBatches();
+                    break;
+                case 5:
+                    try {
+                        productDAO.listAllProducts();
+                        System.out.print("Enter Product ID: ");
+                        int prodId = Integer.parseInt(sc.nextLine().trim());
+                        System.out.print("Enter Quantity: ");
+                        int qty = Integer.parseInt(sc.nextLine().trim());
+                        System.out.print("Enter Expiry Date (YYYY-MM-DD): ");
+                        LocalDate expiry = LocalDate.parse(sc.nextLine().trim());
+                        batchDAO.addStockBatch(prodId, qty, expiry);
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid number entered.");
+                    } catch (DateTimeParseException e) {
+                        System.out.println("Invalid date format. Use YYYY-MM-DD.");
+                    }
+                    break;
+                case 6:
+                    try {
+                        batchDAO.listStockBatches();
+                        System.out.print("Enter Batch ID to update: ");
+                        int batchId = Integer.parseInt(sc.nextLine().trim());
+                        System.out.print("Enter new quantity: ");
+                        int newQty = Integer.parseInt(sc.nextLine().trim());
+                        batchDAO.updateBatchQuantity(batchId, newQty);
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid number entered.");
+                    }
+                    break;
+                case 7:
+                    try {
+                        batchDAO.listStockBatches();
+                        System.out.print("Enter Batch ID to delete: ");
+                        int deleteId = Integer.parseInt(sc.nextLine().trim());
+                        batchDAO.deleteBatch(deleteId);
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid number entered.");
+                    }
+                    break;
+                case 0:
+                    System.out.println("Exiting Mini Dairy Inventory.");
+                    sc.close();
+                    return;
+                default:
+                    System.out.println("Invalid option. Choose between 0 and 7.");
+            }
+        }
+    }
+}
