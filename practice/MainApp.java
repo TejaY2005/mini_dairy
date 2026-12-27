@@ -9,6 +9,7 @@ public class MainApp {
         ProductDAO productDAO = new ProductDAO();
         StockBatchDAO batchDAO = new StockBatchDAO();
         AlertDAO alertDAO = new AlertDAO();
+        SalesDAO salesDAO = new SalesDAO();
 
         while (true) {
             System.out.println("\n=== MINI DAIRY INVENTORY ===");
@@ -21,6 +22,10 @@ public class MainApp {
             System.out.println("7. Delete Stock Batch");
             System.out.println("8. View Expiry Alerts");
             System.out.println("9. View Low-Stock Alerts");
+            System.out.println("10. Record Sale (FIFO Billing)");
+            System.out.println("11. Highest & Lowest Selling Products");
+            System.out.println("12. Day-wise Sales Summary");
+            System.out.println("13. Last Month vs This Month Comparison");
             System.out.println("0. Exit");
             System.out.print("Choose an option: ");
 
@@ -28,16 +33,14 @@ public class MainApp {
             try {
                 choice = Integer.parseInt(sc.nextLine().trim());
             } catch (NumberFormatException e) {
-                System.out.println("Invalid input. Enter a number from 0 to 9.");
+                System.out.println("Invalid input. Enter a number from 0 to 13.");
                 continue;
             }
 
             switch (choice) {
-                case 1:
-                    productDAO.listAllProducts();
-                    break;
+                case 1 -> productDAO.listAllProducts();
 
-                case 2:
+                case 2 -> {
                     try {
                         System.out.print("Product Name: ");
                         String name = sc.nextLine().trim();
@@ -53,9 +56,9 @@ public class MainApp {
                     } catch (NumberFormatException e) {
                         System.out.println("Invalid number entered.");
                     }
-                    break;
+                }
 
-                case 3:
+                case 3 -> {
                     try {
                         productDAO.listAllProducts();
                         System.out.print("Enter Product ID to update: ");
@@ -66,13 +69,11 @@ public class MainApp {
                     } catch (NumberFormatException e) {
                         System.out.println("Invalid number entered.");
                     }
-                    break;
+                }
 
-                case 4:
-                    batchDAO.listStockBatches();
-                    break;
+                case 4 -> batchDAO.listStockBatches();
 
-                case 5:
+                case 5 -> {
                     try {
                         productDAO.listAllProducts();
                         System.out.print("Enter Product ID: ");
@@ -87,9 +88,9 @@ public class MainApp {
                     } catch (DateTimeParseException e) {
                         System.out.println("Invalid date format. Use YYYY-MM-DD.");
                     }
-                    break;
+                }
 
-                case 6:
+                case 6 -> {
                     try {
                         batchDAO.listStockBatches();
                         System.out.print("Enter Batch ID to update: ");
@@ -100,9 +101,9 @@ public class MainApp {
                     } catch (NumberFormatException e) {
                         System.out.println("Invalid number entered.");
                     }
-                    break;
+                }
 
-                case 7:
+                case 7 -> {
                     try {
                         batchDAO.listStockBatches();
                         System.out.print("Enter Batch ID to delete: ");
@@ -111,9 +112,9 @@ public class MainApp {
                     } catch (NumberFormatException e) {
                         System.out.println("Invalid number entered.");
                     }
-                    break;
+                }
 
-                case 8:
+                case 8 -> {
                     try {
                         System.out.print("Show batches expiring within how many days? (e.g., 3): ");
                         int days = Integer.parseInt(sc.nextLine().trim());
@@ -121,19 +122,37 @@ public class MainApp {
                     } catch (NumberFormatException e) {
                         System.out.println("Invalid number entered.");
                     }
-                    break;
+                }
 
-                case 9:
-                    alertDAO.showLowStockProducts();
-                    break;
+                case 9 -> alertDAO.showLowStockProducts();
 
-                case 0:
+                case 10 -> {
+                    try {
+                        productDAO.listAllProducts();
+                        System.out.print("Enter Product ID to sell: ");
+                        int sellProdId = Integer.parseInt(sc.nextLine().trim());
+                        System.out.print("Enter Quantity to sell: ");
+                        int sellQty = Integer.parseInt(sc.nextLine().trim());
+                        salesDAO.recordSaleFIFO(sellProdId, sellQty);
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid number entered.");
+                    }
+                }
+
+                case 11 -> salesDAO.showTopAndLowestSellingProducts();
+
+                case 12 -> salesDAO.showDayWiseSummary();
+
+                case 13 -> salesDAO.showMonthComparison();
+
+                case 0 -> {
                     System.out.println("Exiting Mini Dairy Inventory.");
                     sc.close();
                     return;
+                }
 
-                default:
-                    System.out.println("Invalid option. Choose between 0 and 9.");
+          
+                default -> System.out.println("Invalid option. Choose between 0 and 13.");
             }
         }
     }
