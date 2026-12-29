@@ -10,6 +10,9 @@ public class MainApp {
         StockBatchDAO batchDAO = new StockBatchDAO();
         AlertDAO alertDAO = new AlertDAO();
         SalesDAO salesDAO = new SalesDAO();
+        WastageDAO wastageDAO = new WastageDAO();
+        ReportExporter exporter = new ReportExporter();
+
 
         while (true) {
             System.out.println("\n=== MINI DAIRY INVENTORY ===");
@@ -26,6 +29,9 @@ public class MainApp {
             System.out.println("11. Highest & Lowest Selling Products");
             System.out.println("12. Day-wise Sales Summary");
             System.out.println("13. Last Month vs This Month Comparison");
+            System.out.println("14. Clear Expired Stock & Log Wastage");
+            System.out.println("15. View Wastage Loss Report");
+            System.out.println("16. Export Sales Report to CSV");
             System.out.println("0. Exit");
             System.out.print("Choose an option: ");
 
@@ -144,6 +150,13 @@ public class MainApp {
                 case 12 -> salesDAO.showDayWiseSummary();
 
                 case 13 -> salesDAO.showMonthComparison();
+                
+                case 14 -> wastageDAO.clearExpiredStock();
+
+                case 15 -> wastageDAO.showWastageReport();
+
+                case 16 -> exporter.exportSalesToCSV("sales_report.csv");
+
 
                 case 0 -> {
                     System.out.println("Exiting Mini Dairy Inventory.");
