@@ -1,4 +1,5 @@
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Scanner;
@@ -17,6 +18,7 @@ public class MainApp {
         WastageDAO wastageDAO = new WastageDAO();
         ReportExporter exporter = new ReportExporter();
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-M-d");
+        DateTimeFormatter fileFormatter = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
 
         // Outer session loop: returns here on Option 20 (Logout)
         while (true) {
@@ -33,7 +35,7 @@ public class MainApp {
 
                 String[] userInfo = authDAO.login(loginInput, password);
                 if (userInfo != null) {
-                    currentUserId = Integer.parseInt(userInfo[0]);
+                    currentUserId = Integer.valueOf(userInfo[0]);
                     currentFullName = userInfo[1];
                     currentRole = userInfo[2];
                     auditDAO.logAction(currentUserId, currentFullName, currentRole,
@@ -52,7 +54,7 @@ public class MainApp {
                 return;
             }
 
-            // Inner menu loop (was previously 'while (true)')
+            // Inner menu loop
             boolean loggedIn = true;
             while (loggedIn) {
                 System.out.println("\n=== MINI DAIRY INVENTORY (" + currentFullName + " - " + currentRole + ") ===");
@@ -88,11 +90,9 @@ public class MainApp {
                 }
 
                 switch (choice) {
-                    case 1:
-                        productDAO.listAllProducts();
-                        break;
+                    case 1 -> productDAO.listAllProducts();
 
-                    case 2:
+                    case 2 -> {
                         if (!currentRole.equals("ADMIN")) {
                             auditDAO.logAction(currentUserId, currentFullName, currentRole,
                                     "ACCESS_DENIED", "Attempted Option 2 (Add New Product)");
@@ -116,9 +116,9 @@ public class MainApp {
                         } catch (NumberFormatException e) {
                             System.out.println("Invalid number entered.");
                         }
-                        break;
+                    }
 
-                    case 3:
+                    case 3 -> {
                         if (!currentRole.equals("ADMIN")) {
                             auditDAO.logAction(currentUserId, currentFullName, currentRole,
                                     "ACCESS_DENIED", "Attempted Option 3 (Update Product Price)");
@@ -137,13 +137,11 @@ public class MainApp {
                         } catch (NumberFormatException e) {
                             System.out.println("Invalid number entered.");
                         }
-                        break;
+                    }
 
-                    case 4:
-                        batchDAO.listStockBatches();
-                        break;
+                    case 4 -> batchDAO.listStockBatches();
 
-                    case 5:
+                    case 5 -> {
                         try {
                             productDAO.listAllProducts();
                             System.out.print("Enter Product ID: ");
@@ -160,9 +158,9 @@ public class MainApp {
                         } catch (DateTimeParseException e) {
                             System.out.println("Invalid date format. Use YYYY-MM-DD.");
                         }
-                        break;
+                    }
 
-                    case 6:
+                    case 6 -> {
                         try {
                             batchDAO.listStockBatches();
                             System.out.print("Enter Batch ID to update: ");
@@ -175,9 +173,9 @@ public class MainApp {
                         } catch (NumberFormatException e) {
                             System.out.println("Invalid number entered.");
                         }
-                        break;
+                    }
 
-                    case 7:
+                    case 7 -> {
                         if (!currentRole.equals("ADMIN")) {
                             auditDAO.logAction(currentUserId, currentFullName, currentRole,
                                     "ACCESS_DENIED", "Attempted Option 7 (Delete Stock Batch)");
@@ -194,9 +192,9 @@ public class MainApp {
                         } catch (NumberFormatException e) {
                             System.out.println("Invalid number entered.");
                         }
-                        break;
+                    }
 
-                    case 8:
+                    case 8 -> {
                         try {
                             System.out.print("Show batches expiring within how many days? (e.g., 3): ");
                             int days = Integer.parseInt(sc.nextLine().trim());
@@ -204,13 +202,11 @@ public class MainApp {
                         } catch (NumberFormatException e) {
                             System.out.println("Invalid number entered.");
                         }
-                        break;
+                    }
 
-                    case 9:
-                        alertDAO.showLowStockProducts();
-                        break;
+                    case 9 -> alertDAO.showLowStockProducts();
 
-                    case 10:
+                    case 10 -> {
                         try {
                             productDAO.listAllProducts();
                             System.out.print("Enter Product ID to sell: ");
@@ -223,21 +219,15 @@ public class MainApp {
                         } catch (NumberFormatException e) {
                             System.out.println("Invalid number entered.");
                         }
-                        break;
+                    }
 
-                    case 11:
-                        salesDAO.showTopAndLowestSellingProducts();
-                        break;
+                    case 11 -> salesDAO.showTopAndLowestSellingProducts();
 
-                    case 12:
-                        salesDAO.showDayWiseSummary();
-                        break;
+                    case 12 -> salesDAO.showDayWiseSummary();
 
-                    case 13:
-                        salesDAO.showMonthComparison();
-                        break;
+                    case 13 -> salesDAO.showMonthComparison();
 
-                    case 14:
+                    case 14 -> {
                         if (!currentRole.equals("ADMIN")) {
                             auditDAO.logAction(currentUserId, currentFullName, currentRole,
                                     "ACCESS_DENIED", "Attempted Option 14 (Clear Expired Stock)");
@@ -247,25 +237,24 @@ public class MainApp {
                         wastageDAO.clearExpiredStock();
                         auditDAO.logAction(currentUserId, currentFullName, currentRole,
                                 "EXPIRED_STOCK_CLEARED", "Ran expired stock cleanup and wastage logging");
-                        break;
+                    }
 
-                    case 15:
-                        wastageDAO.showWastageReport();
-                        break;
+                    case 15 -> wastageDAO.showWastageReport();
 
-                    case 16:
+                    case 16 -> {
                         if (!currentRole.equals("ADMIN")) {
                             auditDAO.logAction(currentUserId, currentFullName, currentRole,
                                     "ACCESS_DENIED", "Attempted Option 16 (Export CSV)");
                             System.out.println("Access Denied: Admin privileges required.");
                             break;
                         }
-                        exporter.exportSalesToCSV("sales_report.csv");
+                        String fileName = "sales_report_" + LocalDateTime.now().format(fileFormatter) + ".csv";
+                        exporter.exportSalesToCSV(fileName);
                         auditDAO.logAction(currentUserId, currentFullName, currentRole,
-                                "SALES_CSV_EXPORTED", "Exported sales_report.csv");
-                        break;
+                                "SALES_CSV_EXPORTED", "Exported " + fileName);
+                    }
 
-                    case 17:
+                    case 17 -> {
                         if (!currentRole.equals("ADMIN")) {
                             auditDAO.logAction(currentUserId, currentFullName, currentRole,
                                     "ACCESS_DENIED", "Attempted Option 17 (Register New User)");
@@ -285,9 +274,9 @@ public class MainApp {
                             auditDAO.logAction(currentUserId, currentFullName, currentRole,
                                     "USER_REGISTERED", newFullName + " (" + newUser + ", " + newRole.toUpperCase() + ")");
                         }
-                        break;
+                    }
 
-                    case 18:
+                    case 18 -> {
                         if (!currentRole.equals("ADMIN")) {
                             auditDAO.logAction(currentUserId, currentFullName, currentRole,
                                     "ACCESS_DENIED", "Attempted Option 18 (View Audit Logs)");
@@ -302,29 +291,29 @@ public class MainApp {
                         } catch (NumberFormatException e) {
                             System.out.println("Invalid number entered.");
                         }
-                        break;
+                    }
 
-                    case 19:
+                    case 19 -> {
                         dashboardDAO.showStoreDashboard();
                         alertDAO.showLowStockProducts();
-                        break;
+                    }
 
-                    case 20:
+                    case 20 -> {
                         auditDAO.logAction(currentUserId, currentFullName, currentRole,
                                 "LOGOUT", "Logged out to switch user");
                         System.out.println("Logged out successfully.\n");
                         loggedIn = false;
-                        break;
+                    }
 
-                    case 0:
+                    case 0 -> {
                         auditDAO.logAction(currentUserId, currentFullName, currentRole,
                                 "LOGOUT", "Exited Mini Dairy Inventory");
                         System.out.println("Exiting Mini Dairy Inventory.");
                         sc.close();
                         return;
+                    }
 
-                    default:
-                        System.out.println("Invalid option. Choose between 0 and 20.");
+                    default -> System.out.println("Invalid option. Choose between 0 and 20.");
                 }
             }
         }
