@@ -23,9 +23,9 @@ public class AuthDAO {
     }
 
     // Login using either Full Name or Username + Password
-    // Returns String[] { fullName, role } on success, or null if invalid
+    // Returns String[] { userId, fullName, role } on success, or null if invalid
     public String[] login(String fullNameOrUsername, String password) {
-        String sql = "SELECT full_name, role FROM users "
+        String sql = "SELECT user_id, full_name, role FROM users "
                    + "WHERE (username = ? OR full_name = ?) AND password_hash = ?";
         String hashedPassword = hashPassword(password);
 
@@ -35,10 +35,15 @@ public class AuthDAO {
             ps.setString(1, fullNameOrUsername);
             ps.setString(2, fullNameOrUsername);
             ps.setString(3, hashedPassword);
-            ResultSet rs = ps.executeQuery();
 
-            if (rs.next()) {
-                return new String[]{ rs.getString("full_name"), rs.getString("role") };
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new String[]{
+                        String.valueOf(rs.getInt("user_id")),
+                        rs.getString("full_name"),
+                        rs.getString("role")
+                    };
+                }
             }
         } catch (SQLException e) {
             System.out.println("Login error: " + e.getMessage());
@@ -46,12 +51,12 @@ public class AuthDAO {
         return null;
     }
 
-    // Register a new user with Full Name (Admin only)
-    public void registerUser(String fullName, String username, String password, String role) {
+    // Register a new user with Full Name (Admin only); returns true if created
+    public boolean registerUser(String fullName, String username, String password, String role) {
         String normalizedRole = role.toUpperCase();
         if (!normalizedRole.equals("ADMIN") && !normalizedRole.equals("STAFF")) {
             System.out.println("Invalid role. Use ADMIN or STAFF.");
-            return;
+            return false;
         }
 
         String sql = "INSERT INTO users (full_name, username, password_hash, role) VALUES (?, ?, ?, ?)";
@@ -66,6 +71,7 @@ public class AuthDAO {
             ps.setString(4, normalizedRole);
             ps.executeUpdate();
             System.out.println("User '" + fullName + "' (" + normalizedRole + ") created successfully!");
+            return true;
 
         } catch (SQLException e) {
             if (e.getErrorCode() == 1062) {
@@ -73,6 +79,7 @@ public class AuthDAO {
             } else {
                 System.out.println("Error creating user: " + e.getMessage());
             }
+            return false;
         }
     }
 }
