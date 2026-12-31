@@ -23,6 +23,11 @@ public class DashboardDAO {
                         + "COALESCE(SUM(CASE WHEN DATE(sale_date) = CURDATE() THEN total_amount ELSE 0 END), 0) AS today_revenue, "
                         + "COALESCE(SUM(CASE WHEN DATE(sale_date) = CURDATE() THEN quantity ELSE 0 END), 0) AS today_units_sold "
                         + "FROM sales";
+        String purchaseSql = "SELECT COALESCE(SUM(total_cost), 0) AS total_spend, "
+                           + "COALESCE(SUM(quantity), 0) AS total_units_bought, "
+                           + "COALESCE(SUM(CASE WHEN DATE(purchase_date) = CURDATE() THEN total_cost ELSE 0 END), 0) AS today_spend, "
+                           + "COALESCE(SUM(CASE WHEN DATE(purchase_date) = CURDATE() THEN quantity ELSE 0 END), 0) AS today_units_bought "
+                           + "FROM purchase_orders";
         String wastageSql = "SELECT COALESCE(SUM(estimated_loss), 0) AS total_loss, "
                           + "COALESCE(SUM(quantity_wasted), 0) AS total_wasted, "
                           + "COALESCE(SUM(CASE WHEN DATE(logged_date) = CURDATE() THEN estimated_loss ELSE 0 END), 0) AS today_loss "
@@ -39,6 +44,10 @@ public class DashboardDAO {
             int totalUnitsSold = 0;
             double todayRevenue = 0.0;
             int todayUnitsSold = 0;
+            double totalSpend = 0.0;
+            int totalUnitsBought = 0;
+            double todaySpend = 0.0;
+            int todayUnitsBought = 0;
             double totalLoss = 0.0;
             int totalWasted = 0;
             double todayLoss = 0.0;
@@ -77,6 +86,16 @@ public class DashboardDAO {
                 }
             }
 
+            try (PreparedStatement ps = conn.prepareStatement(purchaseSql);
+                 ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    totalSpend = rs.getDouble("total_spend");
+                    totalUnitsBought = rs.getInt("total_units_bought");
+                    todaySpend = rs.getDouble("today_spend");
+                    todayUnitsBought = rs.getInt("today_units_bought");
+                }
+            }
+
             try (PreparedStatement ps = conn.prepareStatement(wastageSql);
                  ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -86,22 +105,24 @@ public class DashboardDAO {
                 }
             }
 
-            double todayNet = todayRevenue - todayLoss;
-            double allTimeNet = totalRevenue - totalLoss;
+            double todayCashFlow = todayRevenue - todaySpend;
+            double allTimeCashFlow = totalRevenue - totalSpend;
 
             System.out.println("\n================ MINI DAIRY STORE DASHBOARD ================");
-            System.out.printf("Products Listed           : %d%n", totalProducts);
-            System.out.printf("Active Non-Expired Stock  : %d unit(s) (Est. Value: Rs. %.2f)%n", activeUnits, stockValue);
-            System.out.printf("Expiring Within 3 Days    : %d batch(es)%n", expiringSoonBatches);
-            System.out.printf("Expired (Pending Clear)   : %d batch(es) (%d unit(s))%n", expiredBatches, expiredUnits);
+            System.out.printf("Products Listed              : %d%n", totalProducts);
+            System.out.printf("Active Non-Expired Stock     : %d unit(s) (Retail Value: Rs. %.2f)%n", activeUnits, stockValue);
+            System.out.printf("Expiring Within 3 Days       : %d batch(es)%n", expiringSoonBatches);
+            System.out.printf("Expired (Pending Clear)      : %d batch(es) (%d unit(s))%n", expiredBatches, expiredUnits);
             System.out.println("------------------------------------------------------------");
-            System.out.printf("Today's Sales             : %d unit(s) | Rs. %.2f%n", todayUnitsSold, todayRevenue);
-            System.out.printf("Today's Wastage Loss      : Rs. %.2f%n", todayLoss);
-            System.out.printf("Today's Net (Sales-Loss)  : Rs. %.2f%n", todayNet);
+            System.out.printf("Today's Sales                : %d unit(s) | Rs. %.2f%n", todayUnitsSold, todayRevenue);
+            System.out.printf("Today's Purchase Spend       : %d unit(s) | Rs. %.2f%n", todayUnitsBought, todaySpend);
+            System.out.printf("Today's Cash Flow (S - P)    : Rs. %.2f%n", todayCashFlow);
+            System.out.printf("Today's Wastage (Est. Retail): Rs. %.2f%n", todayLoss);
             System.out.println("------------------------------------------------------------");
-            System.out.printf("All-Time Sales            : %d unit(s) | Rs. %.2f%n", totalUnitsSold, totalRevenue);
-            System.out.printf("All-Time Wastage Loss     : %d unit(s) | Rs. %.2f%n", totalWasted, totalLoss);
-            System.out.printf("All-Time Net (Sales-Loss) : Rs. %.2f%n", allTimeNet);
+            System.out.printf("All-Time Sales               : %d unit(s) | Rs. %.2f%n", totalUnitsSold, totalRevenue);
+            System.out.printf("All-Time Purchase Spend      : %d unit(s) | Rs. %.2f%n", totalUnitsBought, totalSpend);
+            System.out.printf("All-Time Cash Flow (S - P)   : Rs. %.2f%n", allTimeCashFlow);
+            System.out.printf("All-Time Wastage (Est.Retail): %d unit(s) | Rs. %.2f%n", totalWasted, totalLoss);
             System.out.println("============================================================");
 
         } catch (SQLException e) {
